@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Platform Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- PDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+
+<header>
+
+<h1>🚀 Blog Management System</h1>
+
+    <div class="top-bar">
+
+        <span id="welcomeUser">
+            Welcome User
+        </span>
+
+        <button onclick="toggleDarkMode()">
+            🌙 Dark Mode
+        </button>
+
+        <button onclick="exportPDF()">
+            📄 Export PDF
+        </button>
+
+        <button onclick="logoutUser()">
+            Logout
+        </button>
+
+    </div>
+
+</header>
+
+<div class="container">
+
+    <!-- User Profile -->
+
+    <div class="form-box">
+
+    <h2>📝 Author Dashboard</h2>
+
+    <img
+    src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+    class="avatar"
+    alt="User Avatar">
+
+    <p>
+        Name:
+        <strong id="profileName"></strong>
+    </p>
+
+    <p>
+        Email:
+        <strong id="profileEmail"></strong>
+    </p>
+
+</div>
+    <!-- Statistics -->
+
+   <div class="stats-grid">
+
+    <div class="stat-card">
+        <h3>Total Posts</h3>
+        <p id="totalPosts">0</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Likes</h3>
+        <p id="totalLikes">0</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Comments</h3>
+        <p id="totalComments">0</p>
+    </div>
+
+</div>
+
+    <!-- Search -->
+
+    <div class="form-box">
+        <select id="filterCategory" onchange="filterPosts()">
+
+    <option value="All">
+        All Categories
+    </option>
+
+    <option value="Technology">
+        Technology
+    </option>
+
+    <option value="Education">
+        Education
+    </option>
+
+    <option value="Sports">
+        Sports
+    </option>
+
+    <option value="Travel">
+        Travel
+    </option>
+
+</select>
+
+       <h2>🔍 Search Posts</h2>
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by title..."
+            onkeyup="searchPosts()">
+
+    </div>
+
+    <!-- Create Post -->
+
+    <div class="form-box">
+
+        <h2>Create Blog Post</h2>
+
+        <input
+            type="text"
+            id="title"
+            placeholder="Enter Blog Title">
+
+        <select id="category">
+
+            <option value="">Select Category</option>
+
+            <option value="Technology">Technology</option>
+
+            <option value="Education">Education</option>
+
+            <option value="Sports">Sports</option>
+
+            <option value="Travel">Travel</option>
+
+        </select>
+
+        <textarea
+            id="content"
+            placeholder="Write your blog content here">
+        </textarea>
+
+        <label>Upload Image</label>
+
+        <input
+            type="file"
+            id="postImage"
+            accept="image/*">
+
+        <button onclick="addPost()">
+            Publish Post
+        </button>
+
+    </div>
+
+    <!-- Posts -->
+
+    <div id="postsContainer"></div>
+
+</div>
+
+<script>
+
+const currentUser =
+JSON.parse(
+localStorage.getItem(
+"loggedInUser"
+)
+);
+
+if(!currentUser){
+
+window.location.href =
+"login.html";
+
+}else{
+
+document.getElementById(
+"welcomeUser"
+).innerText =
+"Welcome, " +
+currentUser.name;
+
+document.getElementById(
+"profileName"
+).innerText =
+currentUser.name;
+
+document.getElementById(
+"profileEmail"
+).innerText =
+currentUser.email;
+
+}
+
+function logoutUser(){
+
+localStorage.removeItem(
+"loggedInUser"
+);
+
+window.location.href =
+"login.html";
+
+}
+
+function toggleDarkMode(){
+
+document.body.classList.toggle(
+"dark-mode"
+);
+
+}
+
+function searchPosts(){
+
+const searchValue =
+document.getElementById(
+"searchInput"
+).value.toLowerCase();
+
+const posts =
+document.querySelectorAll(
+".post"
+);
+
+posts.forEach(post=>{
+
+const title =
+post.querySelector(
+"h3"
+).innerText.toLowerCase();
+
+if(title.includes(searchValue)){
+
+post.style.display =
+"block";
+
+}else{
+
+post.style.display =
+"none";
+
+}
+
+});
+
+}
+
+function exportPDF(){
+
+const { jsPDF } =
+window.jspdf;
+
+const doc =
+new jsPDF();
+
+let posts =
+JSON.parse(
+localStorage.getItem(
+"posts"
+)
+) || [];
+
+let y = 20;
+
+doc.text(
+"Blog Platform Report",
+10,
+10
+);
+
+posts.forEach(post=>{
+
+doc.text(
+`Title: ${post.title}`,
+10,
+y
+);
+
+y += 10;
+
+doc.text(
+`Category: ${post.category}`,
+10,
+y
+);
+
+y += 10;
+
+doc.text(
+`Content: ${post.content}`,
+10,
+y
+);
+
+y += 20;
+
+});
+
+doc.save(
+"BlogPosts.pdf"
+);
+
+}
+
+</script>
+
+
+<footer>
+
+    <h3>
+        Blog Platform Mini Project
+    </h3>
+
+    <p>
+        Developed By SINEKA
+    </p>
+
+    <p>
+        2026
+    </p>
+
+</footer>
+<script src="script.js"></script>
+
+</body>
+
+</html>
